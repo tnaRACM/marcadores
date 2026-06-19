@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneo de Waterpolo</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#001f3f,#0074D9);
+    min-height:100vh;
+    color:white;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:3rem;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:350px 1fr;
+    gap:25px;
+}
+
+.card{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    margin:8px 0;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#00d4ff;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+.equipo-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,.15);
+    padding:10px;
+    margin-top:8px;
+    border-radius:10px;
+}
+
+.eliminar{
+    background:#ff4136;
+    width:auto;
+    padding:6px 12px;
+    color:white;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    overflow:hidden;
+    border-radius:15px;
+}
+
+th{
+    background:#00d4ff;
+    color:black;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+}
+
+tr:nth-child(even){
+    background:rgba(255,255,255,.08);
+}
+
+tr:nth-child(odd){
+    background:rgba(255,255,255,.15);
+}
+
+.oro{
+    background:rgba(255,215,0,.35)!important;
+}
+
+.plata{
+    background:rgba(192,192,192,.35)!important;
+}
+
+.bronce{
+    background:rgba(205,127,50,.35)!important;
+}
+
+</style>
+</head>
+<body>
+
+<h1>🏆 Torneo de Waterpolo</h1>
+
+<div class="container">
+
+<div>
+
+<div class="card">
+<h2>➕ Agregar Equipo</h2>
+
+<input id="nuevoEquipo" placeholder="Nombre del equipo">
+
+<button onclick="agregarEquipo()">
+Agregar Equipo
+</button>
+
+<div id="listaEquipos"></div>
+
+</div>
+
+<br>
+
+<div class="card">
+
+<h2>⚽ Registrar Partido</h2>
+
+<select id="equipo1"></select>
+
+<input type="number" id="goles1" placeholder="Goles Equipo 1">
+
+<select id="equipo2"></select>
+
+<input type="number" id="goles2" placeholder="Goles Equipo 2">
+
+<button onclick="registrarPartido()">
+Guardar Resultado
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📊 Tabla de Posiciones</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>#</th>
+<th>Equipo</th>
+<th>Pts</th>
+<th>GF</th>
+<th>GC</th>
+<th>DG</th>
+</tr>
+</thead>
+
+<tbody id="tablaBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let equipos = {};
+
+function agregarEquipo(){
+
+    let nombre =
+    document.getElementById("nuevoEquipo").value.trim();
+
+    if(nombre === "") return;
+
+    if(equipos[nombre]){
+        alert("Ese equipo ya existe");
+        return;
+    }
+
+    equipos[nombre]={
+        pts:0,
+        gf:0,
+        gc:0
+    };
+
+    document.getElementById("nuevoEquipo").value="";
+
+    actualizarTodo();
+}
+
+function eliminarEquipo(nombre){
+
+    if(confirm("¿Eliminar "+nombre+"?")){
+        delete equipos[nombre];
+        actualizarTodo();
+    }
+}
+
+function actualizarTodo(){
+    actualizarListaEquipos();
+    actualizarSelects();
+    actualizarTabla();
+}
+
+function actualizarListaEquipos(){
+
+    let contenedor =
+    document.getElementById("listaEquipos");
+
+    contenedor.innerHTML="";
+
+    for(let nombre in equipos){
+
+        contenedor.innerHTML += `
+        <div class="equipo-item">
+            ${nombre}
+            <button class="eliminar"
+            onclick="eliminarEquipo('${nombre}')">
+            ❌
+            </button>
+        </div>
+        `;
+    }
+}
+
+function actualizarSelects(){
+
+    let opciones="";
+
+    for(let nombre in equipos){
+        opciones += `<option>${nombre}</option>`;
+    }
+
+    document.getElementById("equipo1").innerHTML =
+    opciones;
+
+    document.getElementById("equipo2").innerHTML =
+    opciones;
+}
+
+function registrarPartido(){
+
+    let e1 =
+    document.getElementById("equipo1").value;
+
+    let e2 =
+    document.getElementById("equipo2").value;
+
+    if(e1===e2){
+        alert("Selecciona equipos distintos");
+        return;
+    }
+
+    let g1 =
+    Number(document.getElementById("goles1").value);
+
+    let g2 =
+    Number(document.getElementById("goles2").value);
+
+    equipos[e1].gf += g1;
+    equipos[e1].gc += g2;
+
+    equipos[e2].gf += g2;
+    equipos[e2].gc += g1;
+
+    if(g1>g2){
+        equipos[e1].pts += 3;
+    }
+    else if(g2>g1){
+        equipos[e2].pts += 3;
+    }
+    else{
+        equipos[e1].pts += 1;
+        equipos[e2].pts += 1;
+    }
+
+    actualizarTabla();
+}
+
+function actualizarTabla(){
+
+    let lista =
+    Object.entries(equipos);
+
+    lista.sort((a,b)=>{
+
+        let dgA =
+        a[1].gf-a[1].gc;
+
+        let dgB =
+        b[1].gf-b[1].gc;
+
+        return (
+            b[1].pts-a[1].pts ||
+            dgB-dgA ||
+            b[1].gf-a[1].gf
+        );
+    });
+
+    let tabla =
+    document.getElementById("tablaBody");
+
+    tabla.innerHTML="";
+
+    lista.forEach((equipo,index)=>{
+
+        let dg =
+        equipo[1].gf-equipo[1].gc;
+
+        let clase="";
+
+        if(index===0) clase="oro";
+        if(index===1) clase="plata";
+        if(index===2) clase="bronce";
+
+        tabla.innerHTML += `
+        <tr class="${clase}">
+            <td>${index+1}</td>
+            <td>${equipo[0]}</td>
+            <td>${equipo[1].pts}</td>
+            <td>${equipo[1].gf}</td>
+            <td>${equipo[1].gc}</td>
+            <td>${dg}</td>
+        </tr>
+        `;
+    });
+}
+
+agregarEquipo("");
+equipos[""]={pts:0,gf:0,gc:0};
+
+equipos[""]={pts:0,gf:0,gc:0};
+equipos[""]={pts:0,gf:0,gc:0};
+equipos[""]={pts:0,gf:0,gc:0};
+
+actualizarTodo();
+
+</script>
+
+</body>
+</html>
